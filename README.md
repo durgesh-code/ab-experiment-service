@@ -78,9 +78,6 @@ Example configuration:
 # Download dependencies and compile
 ./mvnw clean compile
 
-# Run tests
-./mvnw test
-
 # Package as JAR
 ./mvnw clean package
 ```
@@ -291,12 +288,6 @@ ab-experiment-service/
 │   └── test/
 │       └── java/com/durgesh/experiment/ab_experiment_service/
 │           ├── AbExperimentServiceApplicationTests.java
-│           ├── hashing/
-│           │   └── HashingServiceTest.java
-│           ├── resolver/
-│           │   ├── BucketResolverTest.java
-│           │   └── VariantResolverTest.java
-│           └── controller/
-│               └── ExperimentControllerTest.java
+│           
 └── target/
     └── ab-experiment-service-0.0.1-SNAPSHOT.jar
