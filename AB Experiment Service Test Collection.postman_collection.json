@@ -1,0 +1,444 @@
+{
+  "info": {
+    "_postman_id": "e2feb6dc-4c7e-48a0-954f-68583276a8af",
+    "name": "AB Experiment Service Test Collection",
+    "description": "Comprehensive test cases for the AB Experiment Service API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54084291",
+    "_collection_link": "https://go.postman.co/collection/54084291-e2feb6dc-4c7e-48a0-954f-68583276a8af?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Valid Request - Default Experiment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response has required fields\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('experiment');",
+              "    pm.expect(jsonData).to.have.property('userId');",
+              "    pm.expect(jsonData).to.have.property('variant');",
+              "    pm.expect(jsonData).to.have.property('config');",
+              "});",
+              "pm.test(\"Experiment is homepage-redesign\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.experiment).to.eql('homepage-redesign');",
+              "});",
+              "pm.test(\"User ID matches request\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.userId).to.eql('test_user_123');",
+              "});",
+              "pm.test(\"Variant is A or B\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.variant).to.be.oneOf(['A', 'B']);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/experiment?user_id=test_user_123",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "experiment"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "test_user_123"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Valid Request - Specific Experiment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response has required fields\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('experiment');",
+              "    pm.expect(jsonData).to.have.property('userId');",
+              "    pm.expect(jsonData).to.have.property('variant');",
+              "    pm.expect(jsonData).to.have.property('config');",
+              "});",
+              "pm.test(\"Experiment matches request\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.experiment).to.eql('homepage-redesign');",
+              "});",
+              "pm.test(\"User ID matches request\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.userId).to.eql('test_user_456');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/experiment?user_id=test_user_456&experiment=homepage-redesign",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "experiment"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "test_user_456"
+            },
+            {
+              "key": "experiment",
+              "value": "homepage-redesign"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Deterministic Assignment Test",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Assignment is deterministic\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    var variant = jsonData.variant;",
+              "    pm.environment.set('first_variant', variant);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/experiment?user_id=consistent_user",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "experiment"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "consistent_user"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Deterministic Assignment Verification",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Same user gets same variant\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    var firstVariant = pm.environment.get('first_variant');",
+              "    pm.expect(jsonData.variant).to.eql(firstVariant);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/experiment?user_id=consistent_user",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "experiment"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "consistent_user"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Missing User ID - 400 Error",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Error response indicates missing user_id\", function () {",
+              "    var responseText = pm.response.text();",
+              "    pm.expect(responseText).to.include('user_id');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/experiment",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "experiment"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Empty User ID - 400 Error",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/experiment?user_id=",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "experiment"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": ""
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Whitespace User ID - 400 Error",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/experiment?user_id=   ",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "experiment"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "   "
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Variant A Configuration Test",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Variant A has correct config\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    if (jsonData.variant === 'A') {",
+              "        pm.expect(jsonData.config.buttonColor).to.eql('blue');",
+              "        pm.expect(jsonData.config.showBanner).to.eql(false);",
+              "    }",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/experiment?user_id=user_for_variant_a",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "experiment"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "user_for_variant_a"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Variant B Configuration Test",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Variant B has correct config\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    if (jsonData.variant === 'B') {",
+              "        pm.expect(jsonData.config.buttonColor).to.eql('green');",
+              "        pm.expect(jsonData.config.showBanner).to.eql(true);",
+              "    }",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/experiment?user_id=user_for_variant_b",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "experiment"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "user_for_variant_b"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Load Test - Multiple Users",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response is valid\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('experiment');",
+              "    pm.expect(jsonData).to.have.property('userId');",
+              "    pm.expect(jsonData).to.have.property('variant');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/experiment?user_id=user_{{$randomInt}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "experiment"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "user_{{$randomInt}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    }
+  ]
+}

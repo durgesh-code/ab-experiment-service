@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: ab-experiment-service
+
+experiments:
+  homepage-redesign:
+    description: "Homepage redesign A/B test"
+    variants:
+      A:
+        start: 0
+        end: 49
+        config:
+          buttonColor: blue
+          showBanner: false
+      B:
+        start: 50
+        end: 99
+        config:
+          buttonColor: green
+          showBanner: true
